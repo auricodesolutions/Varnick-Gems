@@ -1,0 +1,184 @@
+/* ===== Palette tuned for navy + soft gold ===== */
+:root{
+  --navy-900:#0e1220;
+  --navy-700:#1b2330;
+  --ink:#0e1220;
+  --text:#1b2330;
+  --muted:#5f6b84;
+
+  --gold:#c69a45;
+  --gold-2:#e5c272;
+
+  --surface:#f7f8fb;
+  --card:#ffffff;
+  --ring:#e6eaf4;
+
+  --radius-xl:22px;
+  --radius-lg:16px;
+
+  --shadow-lg:0 24px 60px rgba(10,22,65,.16);
+  --shadow-md:0 14px 34px rgba(10,22,65,.12);
+
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.2,.6,.2,1);
+}
+
+/* ===== Section wrapper with subtle glints ===== */
+.novaSection{
+  position: relative;
+  padding: clamp(26px, 5vw, 64px) clamp(16px, 4vw, 32px);
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(198,154,69,.12), transparent 60%),
+    radial-gradient(900px 420px at 90% -20%, rgba(229,194,114,.10), transparent 60%),
+    var(--surface);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ===== Headline ===== */
+.nova__title{
+  font-weight: 900;
+  font-size: clamp(20px, 2.2vw, 32px);
+  letter-spacing: .2px;
+  color: var(--navy-900);
+  margin: 0;
+}
+.nova__title span{
+  background: linear-gradient(90deg, var(--gold-2), var(--gold));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ===== Logo Cloud ===== */
+.novaCloud{
+  max-width: 1200px; margin: 0 auto;
+  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(248,250,252,.9));
+  border: 1px solid var(--ring);
+  border-radius: 22px;
+  box-shadow: var(--shadow-md);
+  padding: clamp(14px, 2.4vw, 24px);
+}
+
+.novaCloud__head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-bottom: clamp(8px, 2vw, 16px);
+}
+
+.novaCloud__toggle{
+  display:grid; place-items:center;
+  width: 40px; height: 40px; border-radius: 12px;
+  background: #fff; border: 1px solid var(--ring); box-shadow: var(--shadow-md);
+  transition: transform .2s var(--ease-soft), background .2s var(--ease-soft);
+}
+.novaCloud__toggle:active{ transform: scale(.98); }
+.novaCloud__toggle svg{ width:20px; height:20px; fill: var(--ink); }
+
+.novaCloud__grid{
+  --min: 160px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--min), 1fr));
+  gap: clamp(10px, 1.6vw, 16px);
+  list-style: none; padding: 0; margin: 0;
+  /* mobile-friendly touch scroll if container overflows */
+}
+
+/* Floating glass badge */
+.badge{
+  position: relative;
+  display:grid; place-items:center;
+  height: clamp(68px, 8.5vw, 92px);
+  background: linear-gradient(180deg, #fff, #f7f9fd);
+  border: 1px solid var(--ring);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(10,22,65,.1);
+  transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform .25s var(--ease-soft), box-shadow .35s var(--ease-soft), border-color .35s var(--ease-soft);
+  animation: float var(--dur, 10s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+.novaCloud.is-paused .badge{ animation-play-state: paused; }
+.badge:hover{
+  box-shadow: 0 16px 36px rgba(10,22,65,.18);
+  border-color: rgba(198,154,69,.45);
+}
+@keyframes float{
+  from{ translate: 0 0; }
+  to  { translate: 0 -6px; }
+}
+
+.badge img{
+  max-height: 46px; width: auto; object-fit: contain; opacity: .96;
+  filter: saturate(.95) contrast(1.04);
+}
+.badge__label{
+  position: absolute; bottom: 6px; left: 10px;
+  font-size: 12px; color: #7b87a0; letter-spacing: .2px;
+  opacity: 0; transform: translateY(2px);
+  transition: .25s var(--ease-soft);
+}
+.badge:hover .badge__label{ opacity: 1; transform: none; }
+
+/* ===== Assurance cards (gold accents + staggered reveal) ===== */
+.novaAssure{
+  max-width: 1200px; margin: clamp(18px, 4vw, 28px) auto 0;
+  display: grid; gap: clamp(12px, 1.8vw, 18px);
+  grid-template-columns: repeat(1, minmax(0,1fr));
+}
+@media (min-width: 720px){ .novaAssure{ grid-template-columns: repeat(2,1fr); } }
+@media (min-width: 1024px){ .novaAssure{ grid-template-columns: repeat(4,1fr); } }
+
+.nCard{
+  position: relative;
+  display: grid; grid-template-columns: 56px 1fr; align-items: start; gap: 12px;
+  padding: 18px 16px;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--ring);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transform: translateY(12px);
+  opacity: 0;
+  animation: rise .6s var(--ease-out) forwards;
+  animation-delay: var(--stagger, 0ms);
+}
+@keyframes rise{
+  to{ transform: none; opacity: 1; }
+}
+
+.nCard__icon{
+  width: 56px; height: 56px; border-radius: 14px;
+  display:grid; place-items:center;
+  background: linear-gradient(135deg, var(--gold-2), var(--gold));
+  box-shadow: 0 10px 26px rgba(198,154,69,.35);
+  color: #111;
+}
+.nCard__icon svg{ width: 28px; height: 28px; }
+
+.nCard__title{
+  font-weight: 800; color: var(--navy-900);
+  font-size: clamp(15px, 1.6vw, 18px); margin: 2px 0 4px;
+}
+.nCard__text{ color: var(--muted); line-height: 1.6; font-size: clamp(13px, 1.3vw, 15px); }
+
+.nCard__spark{
+  position: absolute; right: -40px; top: -40px; width: 160px; height: 160px;
+  background: radial-gradient(closest-side, rgba(229,194,114,.32), rgba(198,154,69,0));
+  filter: blur(18px);
+  pointer-events: none;
+}
+.nCard:hover{ box-shadow: 0 20px 44px rgba(10,22,65,.18); border-color: rgba(198,154,69,.5); }
+
+/* ===== Reveal utility (applied to containers) ===== */
+.reveal{ opacity: 0; transform: translateY(10px); transition: 600ms var(--ease-out); }
+.reveal.is-visible{ opacity: 1; transform: none; }
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce){
+  .badge{ animation: none !important; }
+  .reveal{ transition: none; }
+  .nCard{ animation: none; opacity: 1; transform: none; }
+}
+
+/* ===== Screen reader only ===== */
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
