@@ -1,0 +1,141 @@
+/* =====================================================
+   User-friendly Assurance grid (mobile-first, low motion)
+   ===================================================== */
+
+.ux-assure{
+  --ink: var(--ink, #0c1933);
+  --muted: var(--muted, #5f6e86);
+  --accent: var(--accent, #123b84);
+  --accent-2: var(--accent-2, #4f86ff);
+  --panel:#fff;
+  --border:#e8edf4;
+  --shadow:0 10px 24px rgba(12,25,51,.10);
+  --shadow-lg:0 16px 36px rgba(12,25,51,.14);
+  --radius:16px;
+  --ease:cubic-bezier(.22,.7,.25,1);
+
+  background: linear-gradient(180deg,#fff,#fbfcff);
+  color:var(--ink);
+  padding:clamp(28px,6vw,72px) 0;
+}
+
+.ux-wrap{ width:min(1100px,94%); margin:0 auto; }
+
+/* ---------- Header ---------- */
+.ux-head{ text-align:center; margin-bottom:clamp(16px,4vw,32px); }
+.ux-eyebrow{
+  font-size:.85rem; letter-spacing:.16em; text-transform:uppercase;
+  color:#000; opacity:.9;
+}
+.ux-title{
+  margin:.25rem auto .35rem;
+  font-weight:900;
+  font-size:clamp(1.6rem, 1.6vw + 1.2rem, 2.2rem);
+  line-height:1.15;
+  color:var(--ink);
+}
+/* Make the emphasized word always visible */
+.ux-title span{
+  /* gradient text */
+  --g1:#0f2d62;           /* dark navy */
+  --g2:#245ed1;           /* mid blue  */
+  --g3:var(--accent-2, #4f86ff); /* theme blue */
+
+  background: linear-gradient(90deg, var(--g1) 0%, var(--g2) 60%, var(--g3) 100%);
+  -webkit-background-clip: text;   /* Safari/Chromium */
+  background-clip: text;
+  -webkit-text-fill-color: transparent;  /* IMPORTANT: prevents “invisible” text */
+  color: transparent;                    /* standards fallback */
+}
+
+/* Fallback: if clip-to-text isn’t supported, just use a solid theme color */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)){
+  .ux-title span{
+    background: none;
+    color: var(--accent, #123b84);
+  }
+}
+
+/* Optional: nicer selection colors so it stays readable when selected */
+.ux-title::selection,
+.ux-title span::selection{
+  background:#cfe0ff;
+  color:#0b1f45;
+  -webkit-text-fill-color:#0b1f45;
+}
+
+/* Optional alternative style */
+.ux-title .pill{
+  background: linear-gradient(180deg, #2b57c3, #3f6dec);
+  color:#fff;
+  padding:.04em .32em;
+  border-radius:.35em;
+  -webkit-text-fill-color: initial; /* ensure white shows */
+}
+
+@supports (text-wrap: balance){ .ux-title{ text-wrap:balance; } }
+.ux-sub{
+  max-width:70ch; margin:0 auto;
+  color:var(--muted);
+  font-size:clamp(1rem, .6vw + .95rem, 1.12rem);
+}
+
+/* ---------- Grid ---------- */
+.ux-grid{
+  list-style:none; margin:clamp(16px,3vw,28px) 0 0; padding:0;
+  display:grid; gap:12px;
+  grid-template-columns:1fr;              /* phones */
+}
+@media (min-width:640px){
+  .ux-grid{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width:1024px){
+  .ux-grid{ grid-template-columns: repeat(3, 1fr); gap:14px; }
+}
+
+/* ---------- Card ---------- */
+/* Big touch target, simple content, strong contrast */
+.ux-card{
+  display:flex; align-items:center; gap:14px;
+  padding:14px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  transition: box-shadow .18s var(--ease), transform .18s var(--ease), border-color .18s var(--ease), background .18s var(--ease);
+  opacity:0; transform:translateY(8px);
+}
+.ux-card.is-in{ opacity:1; transform:translateY(0); }
+.ux-card:hover,
+.ux-card:focus-visible{
+  background:#fff;
+  border-color:#dfe7f4;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(-2px);
+  outline:none;
+}
+
+/* Icon circle */
+.ux-media{
+  width:56px; height:56px; flex:0 0 56px;
+  border-radius:50%;
+  display:grid; place-items:center;
+  background:radial-gradient(120% 120% at 30% 20%, #ffffff, #f2f6ff 60%, #e9f0ff 100%);
+  border:1px solid #e1e8fb;
+}
+.ux-media img{ width:70%; height:70%; object-fit:contain; }
+
+/* Text */
+.ux-body{ min-width:0; }
+.ux-cardTitle{
+  margin:0 0 2px;
+  font-size:1rem; line-height:1.25; font-weight:900; color:var(--ink);
+}
+.ux-cardDesc{
+  margin:0; color:var(--muted); font-size:.95rem;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .ux-card{ transition:none; }
+}

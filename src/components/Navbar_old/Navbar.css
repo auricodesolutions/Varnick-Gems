@@ -1,0 +1,218 @@
+/* =========================================================
+   VARNICK GEMS — Navbar.css (full, updated)
+   Palette: White / Deep Dark-Blue / Black
+   ========================================================= */
+
+/* ---------- Theme tokens ---------- */
+:root{
+  --ink: #0c1533;                 /* deep sapphire */
+  --ink-2:#0b1022;                /* near-black blue */
+  --bg:#ffffff;                   /* white */
+
+  --nav-h: 76px;                  /* navbar height */
+  --nav-top-grad: linear-gradient(180deg, rgba(12,21,51,0.32), rgba(12,21,51,0));
+  --nav-scroll: rgba(12,21,51,.92);
+
+  --border: rgba(255,255,255,.16);
+  --shadow: 0 20px 60px rgba(0,0,0,.38);
+  --radius: 14px;
+  --ease: cubic-bezier(.22,.7,.25,1);
+
+  /* subtle animated shine */
+  --sheen: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.9) 50%, transparent 100%);
+}
+
+/* ---------- Fixed navbar base ---------- */
+.navbar{
+  position: fixed; inset: 0 0 auto 0; z-index: 1000;
+  height: var(--nav-h);
+  display: flex; align-items: center;
+  color: #fff;
+  background: var(--nav-top-grad);
+  transition: background .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+.navbar.scrolled{
+  background: linear-gradient(180deg, var(--nav-scroll), rgba(12,21,51,.86));
+  -webkit-backdrop-filter: saturate(150%) blur(12px);
+  backdrop-filter: saturate(150%) blur(12px);
+  border-bottom-color: var(--border);
+  box-shadow: 0 10px 28px rgba(0,0,0,.35);
+}
+
+/* container */
+.nav__inner{
+  width: min(1200px, 94%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 18px;
+}
+
+/* ---------- Brand (diamond + sparkle) ---------- */
+.brand{
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; position: relative;
+}
+.brand__gem{
+  width: 34px; height: auto; color: #fff; opacity: .95;
+  filter: drop-shadow(0 2px 6px rgba(255,255,255,.15));
+}
+.brand__text{ font-weight: 800; font-size: 1.24rem; letter-spacing: .3px; color:#fff; }
+.brand__accent{ position: relative; }
+.brand__accent::after{
+  content:""; position: absolute; left:0; right:0; bottom:-2px; height:2px; border-radius:2px;
+  background: rgba(255,255,255,.85);
+  transform: scaleX(.35); transform-origin: left; transition: transform .35s var(--ease);
+}
+.brand:hover .brand__accent::after{ transform: scaleX(1); }
+
+/* passing sparkle */
+.brand__sparkle{
+  position: absolute; left:0; right:0; bottom:0; height:2px; opacity:.85;
+  background: var(--sheen);
+  transform: translateX(-120%);
+  animation: sparkle 3.6s cubic-bezier(.2,.6,.2,1) infinite;
+  pointer-events: none;
+}
+@keyframes sparkle{
+  0%{ transform: translateX(-120%); opacity:0 }
+  15%{ opacity:.85 }
+  30%{ transform: translateX(120%); opacity:0 }
+  100%{ transform: translateX(120%); opacity:0 }
+}
+
+/* ---------- Desktop nav ---------- */
+.nav__desk{ display: flex; align-items: center; gap: 18px; }
+.nav__desk ul.nav-list{ display:flex; gap:18px; margin:0; padding:0; list-style:none; }
+.nav__desk li{ list-style: none; }
+.nav__desk li::marker{ content: ""; }
+
+.nav__link, .nav__btn{
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 14px; color:#fff; text-decoration: none; font-weight: 600;
+  transition: opacity .18s var(--ease), transform .18s var(--ease);
+}
+.nav__link::after, .nav__btn::after{
+  content:""; position: absolute; left:12px; right:12px; bottom:6px; height:2px;
+  background: rgba(255,255,255,.9); border-radius:2px;
+  transform: scaleX(0); transform-origin: left; transition: transform .28s var(--ease);
+}
+.nav__link:hover::after, .nav__btn:hover::after{ transform: scaleX(1); }
+.nav__link:hover, .nav__btn:hover{ transform: translateY(-1px); }
+
+/* keep links readable over bright hero before scroll */
+.navbar:not(.scrolled) .brand__text,
+.navbar:not(.scrolled) .nav__link,
+.navbar:not(.scrolled) .nav__btn,
+.navbar:not(.scrolled) .btn--nav{
+  text-shadow: 0 2px 8px rgba(0,0,0,.45);
+}
+
+/* ---------- Dropdown (desktop) ---------- */
+.nav__item{ position: relative; }
+.nav__btn{ background: none; border: 0; cursor: pointer; }
+.chev{ transition: transform .25s var(--ease); opacity:.9; }
+.chev.open{ transform: rotate(180deg); }
+
+.dropdown{
+  position: absolute; left: 6px; top: calc(100% + 10px);
+  min-width: 240px; padding: 10px;
+  background: #ffffff; color: var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: translateY(-8px) scale(.98);
+  opacity: 0; pointer-events: none;
+  transition: transform .22s var(--ease), opacity .22s var(--ease);
+}
+.dropdown::before{
+  content:""; position:absolute; left:10px; right:10px; top:0; height:3px; border-radius:3px;
+  background: linear-gradient(90deg, rgba(0,0,0,.08), rgba(12,21,51,.45), rgba(0,0,0,.08));
+}
+.dropdown.open{ transform: translateY(0) scale(1); opacity:1; pointer-events:auto; }
+
+.drop__link{
+  display:block; padding:11px 12px; border-radius:10px; color:var(--ink); text-decoration:none; font-weight:700;
+  transition: background .18s var(--ease), color .18s var(--ease), transform .18s var(--ease);
+}
+.drop__link:hover{ background:#0c15330c; color:#000; transform: translateX(2px); }
+
+/* ---------- CTA ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:10px 18px; border-radius: 999px; font-weight:800; text-decoration:none; letter-spacing:.25px;
+  transition: transform .2s var(--ease), background .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.btn--nav{ color:#fff; border:1px solid rgba(255,255,255,.5); background: transparent; }
+.btn--nav:hover{ background:#fff; color:var(--ink); box-shadow:0 8px 22px rgba(255,255,255,.25); transform: translateY(-1px); }
+
+/* ---------- Burger (mobile trigger) ---------- */
+.burger{
+  display:none; position:relative; width:44px; height:44px; border:0; background:transparent; cursor:pointer;
+}
+.burger span{
+  position:absolute; left:10px; right:10px; height:2px; background:#fff; border-radius:2px;
+  transition: transform .28s var(--ease), opacity .2s var(--ease);
+}
+.burger span:nth-child(1){ top:14px; }
+.burger span:nth-child(2){ top:21px; }
+.burger span:nth-child(3){ top:28px; }
+.burger.is-open span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+.burger.is-open span:nth-child(2){ opacity:0; }
+.burger.is-open span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Drawer (mobile menu) ---------- */
+.nav__drawer{
+  position: fixed; inset: 0 0 0 auto; width: min(86vw, 360px);
+  background: linear-gradient(180deg, var(--ink-2), var(--ink));
+  color: #fff;
+  transform: translateX(100%); transition: transform .35s var(--ease);
+  z-index: 1001; box-shadow: -20px 0 50px rgba(0,0,0,.4);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.nav__drawer.open{ transform: translateX(0); }
+
+.drawer__nav{ padding: 18px; padding-top: calc(env(safe-area-inset-top,0px) + 16px); }
+.drawer__link, .drawer__btn{
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%; text-align:left; background:none; border:0; color:#fff; text-decoration:none;
+  font-weight:700; padding:14px 12px; border-radius:12px; cursor:pointer;
+}
+.drawer__link:hover, .drawer__btn:hover{ background: rgba(255,255,255,.06); }
+.drawer__btn .chev{ transition: transform .25s var(--ease); }
+.drawer__btn.open .chev{ transform: rotate(180deg); }
+
+.m-sub{
+  display:grid; grid-template-rows: 0fr; transition: grid-template-rows .28s var(--ease);
+}
+.m-sub.open{ grid-template-rows: 1fr; }
+.drawer__sublink{
+  overflow:hidden; padding:10px 14px 10px 22px; color:#fff; text-decoration:none; opacity:.9;
+}
+.drawer__sublink:hover{ background: rgba(255,255,255,.06); }
+
+.btn--drawer{
+  margin: 12px 18px 20px; background:#fff; color:var(--ink);
+  font-weight:800; border-radius:999px; text-align:center;
+}
+
+/* ---------- Backdrop ---------- */
+.backdrop{
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  opacity: 0; visibility: hidden;
+  transition: opacity .25s var(--ease), visibility .25s var(--ease);
+  z-index: 1000;
+}
+.backdrop.show{ opacity: 1; visibility: visible; }
+
+/* ---------- Hero / first section offset (prevents overlap) ---------- */
+.hero, .with-fixed-nav{
+  padding-top: calc(var(--nav-h) + 12px);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px){
+  .nav__desk{ display: none; }
+  .btn--nav{ display: none; }
+  .burger{ display: block; margin-left: auto; }
+}

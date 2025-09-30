@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./Collection.css";
 
-/* ===== Demo images (replace with your real ones) ===== */
-import g1 from "../../assets/gems.jpg";
-import g2 from "../../assets/gems.jpg";
-import g3 from "../../assets/gems.jpg";
-import g4 from "../../assets/gems.jpg";
+/* ===== Images ===== */
+import g1 from "../../assets/gems/gem1.png";
+import g2 from "../../assets/gems/gem2.png";
+import g3 from "../../assets/gems/gem3.png";
+import g4 from "../../assets/gems/gem4.png";
+import g5 from "../../assets/gems/gem5.png";
+import g6 from "../../assets/gems.jpg"; 
+
 
 /* ====== Shape icons ====== */
 function ShapeIcon({ id }) {
@@ -121,7 +124,7 @@ const SHAPES = [
   { id: "cabo-oval", label: "Cabochon Oval" },
   { id: "sugarloaf", label: "Sugarloaf" },
 ];
-const SHAPE_LABEL = Object.fromEntries(SHAPES.map(s => [s.id, s.label]));
+const SHAPE_LABEL = Object.fromEntries(SHAPES.map((s) => [s.id, s.label]));
 
 const COLORS = [
   { id: "blue", label: "Blue" },
@@ -136,31 +139,32 @@ const COLORS = [
   { id: "pink", label: "Pink" },
   { id: "padparadscha", label: "Padparadscha" },
 ];
-const COLOR_LABEL = Object.fromEntries(COLORS.map(c => [c.id, c.label]));
+const COLOR_LABEL = Object.fromEntries(COLORS.map((c) => [c.id, c.label]));
 
-/* 20 gem entries (replace with real data/images) */
+/* ===== Products (3 images each) ===== */
 const PRODUCTS = [
-  { id:"G001", slug:"blue-sapphire-g001", name:"Blue Sapphire", shape:"oval", color:"blue", price:1440, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.86, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G002", slug:"ruby-g002", name:"Ruby", shape:"cushion", color:"red", price:1890, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.22, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G003", slug:"padparadscha-g003", name:"Padparadscha Sapphire", shape:"oval", color:"padparadscha", price:3250, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.34, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G004", slug:"yellow-sapphire-g004", name:"Yellow Sapphire", shape:"oct-rect", color:"yellow", price:980, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:2.10, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G005", slug:"pink-sapphire-g005", name:"Pink Sapphire", shape:"round", color:"pink", price:1150, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.08, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G006", slug:"alexandrite-g006", name:"Alexandrite (Color-Change)", shape:"pear", color:"green", price:4100, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:0.92, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G007", slug:"spinel-red-g007", name:"Spinel (Red)", shape:"oct-square", color:"red", price:830, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.15, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G008", slug:"spinel-cobalt-g008", name:"Spinel (Cobalt Blue)", shape:"cushion", color:"blue", price:1970, currency:"USD", status:"sold", images:[g1,g2,g3,g4], weightCt:1.02, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G009", slug:"zircon-blue-g009", name:"Zircon (Blue)", shape:"oval", color:"blue", price:620, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:2.84, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G010", slug:"garnet-rhodolite-g010", name:"Rhodolite Garnet", shape:"heart", color:"red", price:360, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:2.06, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G011", slug:"garnet-tsavorite-g011", name:"Tsavorite Garnet", shape:"marquise", color:"green", price:1240, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.09, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G012", slug:"tourmaline-teal-g012", name:"Tourmaline (Teal)", shape:"oct-rect", color:"teal", price:780, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:2.18, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G013", slug:"tourmaline-bi-color-g013", name:"Tourmaline (Bi-Color)", shape:"cushion", color:"peach", price:860, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.76, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G014", slug:"aquamarine-g014", name:"Aquamarine", shape:"oct-square", color:"teal", price:690, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.58, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G015", slug:"topaz-imperial-g015", name:"Imperial Topaz", shape:"oval", color:"peach", price:520, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:2.12, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G016", slug:"amethyst-g016", name:"Amethyst", shape:"round", color:"purple", price:180, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:3.40, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G017", slug:"peridot-g017", name:"Peridot", shape:"oval", color:"green", price:240, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.98, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G018", slug:"morganite-g018", name:"Morganite", shape:"pear", color:"peach", price:420, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.67, origin:"Sri Lanka", treatment:"Heated" },
-  { id:"G019", slug:"moonstone-g019", name:"Moonstone", shape:"cabo-oval", color:"colorless", price:210, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:2.44, origin:"Sri Lanka", treatment:"Unheated" },
-  { id:"G020", slug:"kyanite-g020", name:"Kyanite", shape:"oct-rect", color:"blue", price:260, currency:"USD", status:"available", images:[g1,g2,g3,g4], weightCt:1.71, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G001", slug:"blue-sapphire-g001", name:"Blue Sapphire", shape:"oval", color:"blue", price:1440, currency:"USD", status:"available", images:[g1,g4,g5], weightCt:1.86, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G002", slug:"ruby-g002", name:"Ruby", shape:"cushion", color:"red", price:1890, currency:"USD", status:"available", images:[g2,g1,g3], weightCt:1.22, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G003", slug:"padparadscha-g003", name:"Padparadscha Sapphire", shape:"oval", color:"padparadscha", price:3250, currency:"USD", status:"available", images:[g2,g5,g1], weightCt:1.34, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G004", slug:"yellow-sapphire-g004", name:"Yellow Sapphire", shape:"oct-rect", color:"yellow", price:980, currency:"USD", status:"available", images:[g3,g1,g2], weightCt:2.10, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G005", slug:"pink-sapphire-g005", name:"Pink Sapphire", shape:"round", color:"pink", price:1150, currency:"USD", status:"available", images:[g5,g2,g1], weightCt:1.08, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G006", slug:"alexandrite-g006", name:"Alexandrite (Color-Change)", shape:"pear", color:"green", price:4100, currency:"USD", status:"available", images:[g2,g4,g5], weightCt:0.92, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G007", slug:"spinel-red-g007", name:"Spinel (Red)", shape:"oct-square", color:"red", price:830, currency:"USD", status:"available", images:[g4,g1,g2], weightCt:1.15, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G008", slug:"spinel-cobalt-g008", name:"Spinel (Cobalt Blue)", shape:"cushion", color:"blue", price:1970, currency:"USD", status:"sold", images:[g1,g3,g4], weightCt:1.02, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G009", slug:"zircon-blue-g009", name:"Zircon (Blue)", shape:"oval", color:"blue", price:620, currency:"USD", status:"available", images:[g5,g1,g3], weightCt:2.84, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G010", slug:"garnet-rhodolite-g010", name:"Rhodolite Garnet", shape:"heart", color:"red", price:360, currency:"USD", status:"available", images:[g1,g2,g4], weightCt:2.06, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G011", slug:"garnet-tsavorite-g011", name:"Tsavorite Garnet", shape:"marquise", color:"green", price:1240, currency:"USD", status:"available", images:[g2,g5,g3], weightCt:1.09, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G012", slug:"tourmaline-teal-g012", name:"Tourmaline (Teal)", shape:"oct-rect", color:"teal", price:780, currency:"USD", status:"available", images:[g3,g4,g1], weightCt:2.18, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G013", slug:"tourmaline-bi-color-g013", name:"Tourmaline (Bi-Color)", shape:"cushion", color:"peach", price:860, currency:"USD", status:"available", images:[g1,g5,g2], weightCt:1.76, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G014", slug:"aquamarine-g014", name:"Aquamarine", shape:"oct-square", color:"teal", price:690, currency:"USD", status:"available", images:[g4,g2,g1], weightCt:1.58, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G015", slug:"topaz-imperial-g015", name:"Imperial Topaz", shape:"oval", color:"peach", price:520, currency:"USD", status:"available", images:[g3,g5,g2], weightCt:2.12, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G016", slug:"amethyst-g016", name:"Amethyst", shape:"round", color:"purple", price:180, currency:"USD", status:"available", images:[g2,g1,g3], weightCt:3.40, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G017", slug:"peridot-g017", name:"Peridot", shape:"oval", color:"green", price:240, currency:"USD", status:"available", images:[g1,g4,g5], weightCt:1.98, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G018", slug:"morganite-g018", name:"Morganite", shape:"pear", color:"peach", price:420, currency:"USD", status:"available", images:[g3,g2,g5], weightCt:1.67, origin:"Sri Lanka", treatment:"Heated" },
+  { id:"G019", slug:"moonstone-g019", name:"Moonstone", shape:"cabo-oval", color:"colorless", price:210, currency:"USD", status:"available", images:[g4,g3,g2], weightCt:2.44, origin:"Sri Lanka", treatment:"Unheated" },
+  { id:"G020", slug:"kyanite-g020", name:"Kyanite", shape:"oct-rect", color:"blue", price:260, currency:"USD", status:"available", images:[g5,g1,g2], weightCt:1.71, origin:"Sri Lanka", treatment:"Unheated" },
 ];
+
 
 /* ===== Tiny, self-contained slider used inside each card ===== */
 function MiniSlider({ images = [], interval = 2600 }) {
@@ -209,20 +213,59 @@ function MiniSlider({ images = [], interval = 2600 }) {
   );
 }
 
-/* helper */
-const money = (n, c = "USD") => n.toLocaleString(undefined, { style: "currency", currency: c });
+/* helpers */
+const money = (n, c = "USD") =>
+  n.toLocaleString(undefined, { style: "currency", currency: c });
 
 /* visible items: 10 desktop, 4 mobile */
 function useVisibleCount() {
   const [count, setCount] = useState(10);
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 640px)");
-    const apply = () => setCount(mq.matches ? 6 : 10);
+    const apply = () => setCount(mq.matches ? 4 : 10);
     apply();
     mq.addEventListener?.("change", apply);
     return () => mq.removeEventListener?.("change", apply);
   }, []);
   return count;
+}
+
+/* ===== Minimal product card ===== */
+function LiteCard({ p, idx }) {
+  const detailsHref = `/gems/${p.slug}`;
+  const sold = p.status === "sold";
+  return (
+    <article className="gem-card gem-card--lite" data-reveal style={{ "--i": idx }}>
+      <span className={`pill ${sold ? "pill--sold" : "pill--ok"}`}>
+        {sold ? "Sold" : "Available"}
+      </span>
+
+      <a className="gem-card__media" href={detailsHref} aria-label={p.name}>
+        <MiniSlider images={p.images} />
+        <span className="ct-badge">{p.weightCt} ct</span>
+        <span className="scrim" aria-hidden="true" />
+      </a>
+
+      <div className="gc-info">
+        <h4 className="gc-name">
+          <a href={detailsHref}>{p.name}</a>
+        </h4>
+
+        <div className="gc-chips">
+          <span className="chip">{SHAPE_LABEL[p.shape]}</span>
+          <span className={`chip chip--color chip--${p.color}`}>{COLOR_LABEL[p.color]}</span>
+        </div>
+
+        <div className="gc-bottom">
+          <span className="gc-price">{money(p.price, p.currency)}</span>
+          <div className="gc-actions">
+            <a className="btn btn--primary" href={detailsHref}>View</a>
+            <button className="btn btn--ghost" type="button">Inquiry</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
 }
 
 export default function Collection() {
@@ -241,24 +284,53 @@ export default function Collection() {
         (!color || p.color === color) &&
         (needle ? (p.name + " " + p.id).toLowerCase().includes(needle) : true)
     );
-    return data.slice(0, 20); // limit section to 20 items
+    return data.slice(0, 20);
   }, [shape, color, q]);
 
   const visible = useVisibleCount();
   const list = filteredTop20.slice(0, visible);
 
-  /* reveal on scroll */
+    /* reveal on scroll (robust) */
   useEffect(() => {
-    const els = document.querySelectorAll(".gem-card[data-reveal]");
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-      }),
-      { threshold: 0.16 }
+    const els = Array.from(
+      document.querySelectorAll(".gem-card--lite[data-reveal]")
     );
-    els.forEach((el) => io.observe(el));
+
+    const show = (el) => el.classList.add("is-in");
+
+    // Fallback: if IO unsupported, just show them
+    if (typeof IntersectionObserver === "undefined") {
+      els.forEach(show);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            show(e.target);
+            io.unobserve(e.target);
+          }
+        });
+      },
+      {
+        // make it easier to trigger
+        root: null,
+        rootMargin: "120px 0px",
+        threshold: 0.01,
+      }
+    );
+
+    // Observe & also immediately reveal anything already in view
+    els.forEach((el) => {
+      io.observe(el);
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight - 120) show(el);
+    });
+
     return () => io.disconnect();
-  }, [list.length, shape, color, q]);
+  }, [list]);
+
 
   return (
     <section className="collection-only">
@@ -317,43 +389,9 @@ export default function Collection() {
       {/* ===== Store ===== */}
       <section className="store">
         <div className="store__grid store__grid--tall">
-          {list.map((p, idx) => {
-            const detailsHref = `/gems/${p.slug}`;
-            return (
-              <article
-                key={p.id}
-                className="gem-card gem-card--listing"
-                data-reveal
-                style={{ "--i": idx }}
-              >
-                <a className="gem-card__media" href={detailsHref}>
-                  <MiniSlider images={p.images} />
-                </a>
-
-                <div className="gem-card__body">
-                  <h4 className="gem-card__title"><a href={detailsHref}>{p.name}</a></h4>
-
-                  <ul className="gem-card__facts">
-                    <li><b>ID:</b> {p.id}</li>
-                    <li><b>Carat:</b> {p.weightCt} ct</li>
-                    <li><b>Shape:</b> {SHAPE_LABEL[p.shape]}</li>
-                    <li><b>Color:</b> {COLOR_LABEL[p.color]}</li>
-                    <li><b>Origin:</b> {p.origin}</li>
-                    <li><b>Treatment:</b> {p.treatment}</li>
-                    <li><b>Price:</b> {money(p.price, p.currency)}</li>
-                    <li className={`status ${p.status === "sold" ? "is-sold" : "is-available"}`}>
-                      <b>Status:</b> {p.status === "sold" ? "Sold" : "Available"}
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="gem-card__actions">
-                  <a className="btn btn--ghost" href={detailsHref}>View</a>
-                  <button className="btn btn--solid" type="button">Inquiry</button>
-                </div>
-              </article>
-            );
-          })}
+          {list.map((p, idx) => (
+            <LiteCard key={p.id} p={p} idx={idx} />
+          ))}
         </div>
 
         {/* Advanced filter CTA */}

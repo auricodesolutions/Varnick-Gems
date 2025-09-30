@@ -11,11 +11,16 @@ import Story from "./Pages/Story/Story";
 import Contact from "./components/Contact/Contact";
 import Footer from "./components/Footer/Footer";
 import GemVariants from "./components/GemVariants/GemVariants";
-import SriLankanGems from "./Pages/SriLankanGems/SriLankanGems";
+import SriLankanGems from "./Pages/Education/SriLankanGems";
 import SriLankanGemsSection from "./components/SriLankanGems/SriLankanGemsSection";
 import WelcomeCMG from "./components/Welcome/WelcomeCMG";
-import AssuranceGrid from "./components/GemAssurance/AssuranceGrid";
-import CertifiedGemstones from "./components/GemAssurance/CertifiedGemstones";
+import GemShowcaseMini from "./components/GemShowcaseMini/GemShowcaseMini";
+import SectionDivider from "./components/SectionDivider/SectionDivider";
+import AssuranceGrid from "./components/AssuaranceGrid/AssuranceGrid";
+import SpeciesSL from "./Pages/Education/SpeciesSL";
+import BuyingGuide from "./Pages/Education/BuyingGuide"
+import Treatments from "./Pages/Education/Treatments"
+import GemStore from "./Pages/GemStore/GemStore";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -32,9 +37,22 @@ function Home() {
       <Hero />
       <WelcomeCMG/>
       <GemVariants />
-      <Collection />
+      <SectionDivider
+          eyebrow="Most Popular"
+          variant="line"
+          align="left"
+          marginY={50}
+        />
+      <GemShowcaseMini />
+
+      {/* <SectionDivider
+          eyebrow="Gem Store"
+          variant="line"
+          align="left"
+          marginY={50}
+        />
+      <Collection /> */}
       <SriLankanGemsSection />
-     {/* <CertifiedGemstones/> */}
       <AssuranceGrid/>
 
       <About />
@@ -54,15 +72,6 @@ function StoryPage() {
   );
 }
 
-// Explore page wrapper (adds footer)
-function ExploreSriLankanGemsPage() {
-  return (
-    <>
-      <SriLankanGems />
-      <Footer />
-    </>
-  );
-}
 
 // Simple 404
 function NotFound() {
@@ -87,7 +96,14 @@ export default function App() {
         {/* Story page */}
         <Route path="/our-story" element={<StoryPage />} />
         {/* NEW: Sri Lankan gems history & tradition page */}
-        <Route path="/sri-lankan-gems" element={<ExploreSriLankanGemsPage />} />
+        <Route path="/sri-lankan-gems" element={<SriLankanGems/>} />
+        <Route path="/sri-lankan-gems-species" element={<SpeciesSL/>}/>
+        <Route path="/buying-guide" element={<BuyingGuide/>}/>
+        <Route path="/gems-treatments" element={<Treatments/>}/>
+
+        {/* Gem Stroe Page*/}
+      <Route path="/gems" element={<GemStore />} />
+
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

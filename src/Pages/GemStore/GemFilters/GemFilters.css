@@ -1,0 +1,172 @@
+:root{
+  --ink:#0c1533;
+  --muted:#5b667a;
+  --border:#e6ecf6;
+  --soft:#f6f9ff;
+  --radius:18px;
+  --shadow:0 16px 40px rgba(12,21,51,.10);
+  --shadow-strong:0 26px 64px rgba(12,21,51,.16);
+  --ease:cubic-bezier(.22,.7,.25,1);
+  --accent:#0e2afe;
+}
+
+/* Wrapper */
+.gf{
+  width:min(1200px,94%);
+  margin:22px auto 34px;
+  color:var(--ink);
+}
+
+/* Header card (sticky) */
+.gf__hdr{
+  position:sticky; top:64px; z-index:8;
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(180deg,#fff,rgba(255,255,255,.92));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px 14px;
+  box-shadow:var(--shadow);
+  backdrop-filter:saturate(1.2) blur(6px);
+  opacity:0; transform:translateY(8px);
+  transition:opacity .35s var(--ease), transform .35s var(--ease);
+}
+.gf__hdr.in{ opacity:1; transform:translateY(0); }
+.gf__hdr h2{ margin:0; font-size:clamp(1.05rem, .9rem + 1vw, 1.4rem); font-weight:900; letter-spacing:.02em; }
+.gf__actions{ display:flex; align-items:center; gap:10px; }
+.gf__count{ color:#3c4b74; background:#eef3ff; border:1px solid #e3eafe; padding:6px 10px; border-radius:999px; font-weight:700; }
+.gf__clear{
+  border:1px solid #e8eef9; background:#fff; color:#1b2660; border-radius:999px;
+  padding:8px 12px; cursor:pointer; font-weight:800; letter-spacing:.02em;
+  transition:transform .18s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+.gf__clear:hover{ transform:translateY(-1px); box-shadow:0 12px 24px rgba(12,21,51,.08); }
+
+/* Blocks */
+.gf__block{ margin:18px 0 14px; opacity:0; transform:translateY(8px); transition:opacity .45s var(--ease), transform .45s var(--ease); }
+.gf__block.in{ opacity:1; transform:translateY(0); }
+.gf__title{ margin:0 0 4px; font-weight:900; letter-spacing:.02em; }
+.gf__sub{ margin:0 0 12px; color:var(--muted); }
+
+/* Rows common */
+.row{
+  display:grid; gap:12px;
+}
+
+/* ------- Tiles (Categories) ------- */
+.row--tiles{
+  grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+}
+.tile{
+  position:relative; overflow:hidden; border-radius:16px;
+  background:
+    linear-gradient(#fff,#fff) padding-box,
+    conic-gradient(from 120deg at 50% 50%, #edf3ff, #e5f1ff, #f2f7ff, #edf3ff) border-box;
+  border:1px solid transparent;
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  transition:transform .25s var(--ease), box-shadow .25s var(--ease), filter .25s var(--ease);
+  will-change:transform, filter;
+}
+.tile::before{
+  /* shine sweep */
+  content:""; position:absolute; inset:-50% -60%;
+  background:linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.35) 50%, rgba(255,255,255,0) 60%);
+  transform:translateX(-60%) rotate(8deg);
+  opacity:0; pointer-events:none;
+}
+.tile:hover{ transform:translateY(-2px); box-shadow:var(--shadow-strong); filter:saturate(1.03); }
+.tile:hover::before{ animation: shine 1.05s ease-out forwards; }
+
+.tile img{
+  width:100%; height:140px; object-fit:cover; display:block;
+  transition:transform .45s var(--ease), filter .35s var(--ease);
+}
+.tile:hover img{ transform:scale(1.04); }
+
+.tile__label{
+  position:relative; display:block; text-align:center; padding:10px 10px 12px; font-weight:800;
+}
+
+/* active state */
+.tile.active{
+  outline:2px solid var(--accent);
+  box-shadow:0 18px 42px rgba(14,42,254,.22);
+}
+
+/* ------- Shapes (icons) ------- */
+.row--icons{
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(140px, 1fr);
+  overflow:auto; padding-bottom:4px;
+  scroll-snap-type:x mandatory;
+  mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
+}
+.shape{
+  scroll-snap-align:start;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:14px 12px; border-radius:16px; background:#fff; border:1px solid var(--border);
+  box-shadow:var(--shadow); cursor:pointer;
+  transition:transform .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+.shape svg{ width:36px; height:36px; color:#2b3b60; }
+.shape span{ font-weight:700; color:#22325a; }
+.shape:hover{ transform:translateY(-2px); box-shadow:var(--shadow-strong); }
+.shape.active{
+  background:linear-gradient(180deg,#fff,#f3f6ff);
+  outline:2px solid #bfd0ff;
+  box-shadow:0 16px 34px rgba(14,42,254,.18);
+}
+
+/* ------- Colors (big swatches) ------- */
+.row--colors{
+  grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));
+}
+.swatch{
+  display:flex; align-items:center; gap:12px; padding:12px; border-radius:16px;
+  background:#fff; border:1px solid var(--border); box-shadow:var(--shadow);
+  cursor:pointer; transition:transform .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease);
+}
+.swatch .dot{
+  width:36px; height:36px; border-radius:999px; border:2px solid #fff; box-shadow:0 0 0 2px rgba(0,0,0,.06);
+}
+.swatch span{ font-weight:800; color:#1a2753; }
+.swatch:hover{ transform:translateY(-2px); box-shadow:var(--shadow-strong); }
+.swatch.active{ outline:2px solid #cfe0ff; background:linear-gradient(180deg,#fff,#f7faff); }
+
+/* ------- Carat chips ------- */
+.row--chips{
+  grid-auto-flow:column;
+  grid-auto-columns:max-content;
+  overflow:auto; padding-bottom:2px; gap:10px;
+}
+.chip{
+  border:1px solid var(--border); background:#f5f8ff; color:#2d3a63;
+  border-radius:999px; padding:9px 14px; cursor:pointer; font-weight:800;
+  transition:transform .18s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+  white-space:nowrap;
+}
+.chip:hover{ transform:translateY(-1px); }
+.chip.active{
+  background:var(--accent); color:#fff; border-color:transparent;
+  box-shadow:0 16px 34px rgba(14,42,254,.28);
+}
+
+/* Shine keyframe reused from cards */
+@keyframes shine{
+  0%{ opacity:0; transform:translateX(-60%) rotate(8deg); }
+  30%{ opacity:.6; }
+  100%{ opacity:0; transform:translateX(60%) rotate(8deg); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .gf__hdr, .gf__block, .tile, .shape, .swatch, .chip { transition:none !important; transform:none !important; }
+  .tile::before{ display:none; }
+}
+
+/* Responsive tweaks */
+@media (max-width:720px){
+  .gf__hdr{ top:56px; }
+  .row--tiles{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+}

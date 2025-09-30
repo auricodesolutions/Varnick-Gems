@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import "./Hero.css";
 
 // Make sure the filename & case match your actual file
-import heroMp4 from "../../assets/hero1.MP4";
+import heroMp4 from "../../assets/hero1.mp4";
 import ReactCountryFlag from "react-country-flag";
 
 /* --- EU fallback SVG --- */
@@ -54,7 +54,7 @@ function Flag({ code, title }) {
   );
 }
 
-export default function Hero({ speed = 0.5, startMuted = true }) {
+export default function Hero({ speed = 0.8, startMuted = true }) {
   const vidRef = useRef(null);
   const [muted, setMuted] = useState(startMuted);
   const [rate, setRate] = useState(speed);

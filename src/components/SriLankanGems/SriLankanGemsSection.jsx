@@ -1,324 +1,269 @@
-import React, { useRef, useEffect, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import "./SriLankanGemsSection.css";
 
-/* ---- Media ---- */
-import clip from "../../assets/SLgem.MP4";
-import poster from "../../assets/gems.jpg";
-import sriLankaFlag from "../../assets/sri-lanka-flag.svg";
-
-/* ---- Gallery images ---- */
+/* ---- Gallery images (replace with your real files) ---- */
 import imgPit1 from "../../assets/1.png";
 import imgPit2 from "../../assets/2.png";
-import imgRiver1 from "../../assets/3.png";
+import imgRiver1 from "../../assets/img (4).png";
 import imgRiver2 from "../../assets/4.png";
 import imgRiver3 from "../../assets/5.png";
 
-const galleryImages = [
+/* Data */
+const GALLERY = [
   { src: imgPit1, alt: "Traditional pit mining in Sri Lanka", caption: "Pit Mining" },
-  { src: imgPit2, alt: "Inside a timber-braced gem mining shaft", caption: "Timber Shafts" },
+  { src: imgPit2, alt: "Inside a timber-braced gem shaft", caption: "Timber Shafts" },
   { src: imgRiver1, alt: "Hand panning for gems in a river", caption: "River Panning" },
-  { src: imgRiver2, alt: "Selected rough sapphire stones on a rattan tray", caption: "Sorting the Rough" },
-  { src: imgRiver3, alt: "Villagers panning for gems near a thatched hut", caption: "A Village Craft" },
+  { src: imgRiver2, alt: "Selected rough sapphire stones", caption: "Sorting the Rough" },
+  { src: imgRiver3, alt: "Villagers panning near a thatched hut", caption: "A Village Craft" },
 ];
 
 export default function SriLankanGemsSection() {
   const sectionRef = useRef(null);
-  const videoRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
-  const autoplayIntervalRef = useRef(null);
-  const drag = useRef({ isDown: false, startX: 0, deltaX: 0 });
+  const timerRef = useRef(null);
+  const drag = useRef({ down: false, startX: 0, dx: 0 });
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [reduced, setReduced] = useState(false);
 
-  const AUTOPLAY_MS = 5000;
-  const AUTOPLAY_FIRST_MS = 2200;
+  const DURATION = 5200;
 
-  const goTo = useCallback(
-    (i) => setCurrentIndex(((i % galleryImages.length) + galleryImages.length) % galleryImages.length),
-    []
-  );
-  const goToNext = useCallback(() => goTo(currentIndex + 1), [currentIndex, goTo]);
-  const goToPrevious = useCallback(() => goTo(currentIndex - 1), [currentIndex, goTo]);
+  const clamp = (i) => ((i % GALLERY.length) + GALLERY.length) % GALLERY.length;
+  const goTo = useCallback((i) => setIdx(clamp(i)), []);
+  const next = useCallback(() => goTo(idx + 1), [idx, goTo]);
+  const prev = useCallback(() => goTo(idx - 1), [idx, goTo]);
 
-  const stopAutoplay = useCallback(() => {
-    setIsPlaying(false);
-    if (autoplayIntervalRef.current) {
-      clearInterval(autoplayIntervalRef.current);
-      autoplayIntervalRef.current = null;
-    }
-  }, []);
-
-  const startAutoplay = useCallback(() => {
-    if (reducedMotion) return;
-    if (autoplayIntervalRef.current) clearInterval(autoplayIntervalRef.current);
-    setIsPlaying(true);
-    autoplayIntervalRef.current = setInterval(() => {
-      setCurrentIndex((p) => (p + 1) % galleryImages.length);
-    }, AUTOPLAY_MS);
-  }, [reducedMotion]);
-
-  /* reduced motion */
+  // Reduced motion
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = (e) => setReducedMotion(e.matches);
-    mq.addEventListener?.("change", onChange);
-    return () => mq.removeEventListener?.("change", onChange);
+    const update = () => setReduced(!!mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
   }, []);
 
-  /* viewport visibility -> autoplay */
-  useEffect(() => {
-    const onVisibility = () => (document.hidden ? stopAutoplay() : startAutoplay());
-    document.addEventListener("visibilitychange", onVisibility);
+  // Autoplay
+  const stop = useCallback(() => {
+    setPlaying(false);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+  }, []);
+  const start = useCallback(() => {
+    if (reduced) return;
+    setPlaying(true);
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setIdx((p) => (p + 1) % GALLERY.length);
+    }, DURATION);
+  }, [reduced]);
 
+  // Visibility / intersection pause
+  useEffect(() => {
+    const onVis = () => (document.hidden ? stop() : start());
+    document.addEventListener("visibilitychange", onVis);
     const io = new IntersectionObserver(
-      ([entry]) => (entry.isIntersecting ? startAutoplay() : stopAutoplay()),
+      ([e]) => (e.isIntersecting ? start() : stop()),
       { threshold: 0.25 }
     );
     if (sectionRef.current) io.observe(sectionRef.current);
 
-    const early = setTimeout(() => !reducedMotion && goToNext(), AUTOPLAY_FIRST_MS);
-
     return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("visibilitychange", onVis);
       io.disconnect();
-      clearTimeout(early);
-      if (autoplayIntervalRef.current) clearInterval(autoplayIntervalRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [goToNext, startAutoplay, stopAutoplay, reducedMotion]);
+  }, [start, stop]);
 
-  /* play/pause hero video only when visible */
+  // Snap transform when idx changes or resize
   useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.defaultPlaybackRate = 0.9;
-    v.playbackRate = 0.9;
-    const io = new IntersectionObserver(
-      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
-      { threshold: 0.12 }
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+    const snap = () => {
+      if (!trackRef.current) return;
+      trackRef.current.style.transition = "none";
+      trackRef.current.style.transform = `translate3d(-${idx * 100}%,0,0)`;
+      // force reflow
+      void trackRef.current.offsetWidth;
+      trackRef.current.style.transition = "";
+    };
+    const ro = new ResizeObserver(snap);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    window.addEventListener("orientationchange", snap);
+    window.addEventListener("load", snap);
+    snap();
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("orientationchange", snap);
+      window.removeEventListener("load", snap);
+    };
+  }, [idx]);
 
-  /* simple reveal (disabled on tiny screens via CSS for safety) */
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("visible")),
-      { threshold: 0.1, rootMargin: "-50px" }
-    );
-    document.querySelectorAll(".animate-on-scroll").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  /* no image drag ghost */
-  useEffect(() => {
-    trackRef.current?.querySelectorAll("img")?.forEach((img) => img.setAttribute("draggable", "false"));
-  }, []);
-
-  /* touch/drag */
+  // Drag / swipe
   const onPointerDown = (e) => {
-    if (isPlaying) stopAutoplay();
-    drag.current.isDown = true;
+    stop();
+    drag.current.down = true;
     drag.current.startX = e.clientX ?? 0;
-    drag.current.deltaX = 0;
-    if (typeof e.pointerId === "number" && viewportRef.current?.setPointerCapture) {
-      try { viewportRef.current.setPointerCapture(e.pointerId); } catch {}
-    }
-    viewportRef.current?.classList.add("is-dragging");
+    drag.current.dx = 0;
+    viewportRef.current?.classList.add("sgx-vc--drag");
+    viewportRef.current?.setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e) => {
-    if (!drag.current.isDown) return;
-    e.preventDefault();
-    const x = e.clientX ?? 0;
-    drag.current.deltaX = x - drag.current.startX;
+    if (!drag.current.down) return;
     const w = viewportRef.current?.offsetWidth || 1;
-    const pct = -currentIndex * 100 + (drag.current.deltaX / w) * 100;
+    drag.current.dx = (e.clientX ?? 0) - drag.current.startX;
+    const pct = -idx * 100 + (drag.current.dx / w) * 100;
     if (trackRef.current) {
       trackRef.current.style.transition = "none";
-      trackRef.current.style.transform = `translateX(${pct}%)`;
+      trackRef.current.style.transform = `translate3d(${pct}%,0,0)`;
     }
+    e.preventDefault();
   };
   const onPointerEnd = () => {
-    if (!drag.current.isDown) return;
-    drag.current.isDown = false;
-    viewportRef.current?.classList.remove("is-dragging");
+    if (!drag.current.down) return;
+    drag.current.down = false;
+    viewportRef.current?.classList.remove("sgx-vc--drag");
     if (trackRef.current) { void trackRef.current.offsetWidth; trackRef.current.style.transition = ""; }
-
     const w = viewportRef.current?.offsetWidth || 1;
-    const dx = drag.current.deltaX;
-    const threshold = w * 0.15;
-    if (dx > threshold) goToPrevious();
-    else if (dx < -threshold) goToNext();
-    else if (trackRef.current) trackRef.current.style.transform = `translateX(-${currentIndex * 100}%)`;
+    const threshold = w * 0.16;
+    if (drag.current.dx > threshold) prev();
+    else if (drag.current.dx < -threshold) next();
+    else if (trackRef.current) trackRef.current.style.transform = `translate3d(-${idx * 100}%,0,0)`;
+    setTimeout(() => start(), 260);
+  };
 
-    setTimeout(() => startAutoplay(), 300);
+  // Keyboard
+  const onKey = (e) => {
+    if (e.key === "ArrowLeft") { prev(); start(); }
+    if (e.key === "ArrowRight") { next(); start(); }
+    if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); playing ? stop() : start(); }
   };
 
   return (
-    <section ref={sectionRef} className="slgems">
-      {/* HERO */}
-      <article className="slgems__hero">
-        <div className="slgems__media" aria-hidden="true">
-          <video
-            ref={videoRef}
-            src={clip}
-            poster={poster}
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            className="slgems__video"
-          />
-          <div className="slgems__scrim" />
-        </div>
-
-        <img src={sriLankaFlag} alt="Sri Lankan flag" className="slgems__flag-on-video" />
-
-        <div className="hero-center">
-          <h1 className="hero-brand">Varnick Gems</h1>
-          <p className="hero-subtext">
-            Real Ceylon sapphires • Ethical mining • Hand-cut • Ships to UAE, Italy &amp; Europe
-          </p>
-          <div className="hero-actions">
-            <Link className="btn btn--solid" to="#collection">Inquire Now</Link>
-          </div>
-          <ul className="trust-chips" aria-label="Highlights">
-            <li>Authentic Ceylon</li>
-            <li>Ethically Sourced</li>
-            <li>Secure Shipping</li>
-          </ul>
-        </div>
-
-        <button
-          className="scroll-down-indicator"
-          onClick={() => document.querySelector("#collection")?.scrollIntoView({ behavior:"smooth" })}
-          aria-label="Scroll to content"
-        >
-          <svg className="gem-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M50 0L85.355 25V75L50 100L14.645 75V25L50 0Z" fill="white" fillOpacity="0.8"/>
-            <path d="M50 0L85.355 25V75L50 100L14.645 75V25L50 0Z" stroke="white" strokeWidth="4"/>
-            <path d="M50 0L50 100M14.645 25L85.355 75M85.355 25L14.645 75" stroke="white" strokeWidth="2"/>
-          </svg>
-        </button>
-      </article>
-
-      {/* CONTENT + CAROUSEL */}
-      <article id="collection" className="slgems__content">
-        <div className="slgems__text-content animate-on-scroll">
-          <h3>Why Sri Lankan Gems Are Special</h3>
-          <p>
-            Sri Lanka, once called <em>Ratna-Dweepa</em>—“Island of Gems”—has supplied the world with
-            sapphires, rubies, spinels, and garnets for centuries. These stones are prized for their
-            <strong> rich color</strong>, <strong> fine clarity</strong>, and trusted workmanship.
-          </p>
-          <p>
-            Our slow, hands-on methods keep knowledge alive through generations. From the first wash
-            to final polishing, every step respects the stone—so you receive a gem with true Sri
-            Lankan character.
-          </p>
-          <div className="slgems__cta-inline">
-            <Link className="btn btn--ghost" to="/sri-lankan-gems">Learn More</Link>
-          </div>
-        </div>
-
-        <div className="slgems__carousel animate-on-scroll" aria-label="Sri Lankan gem mining gallery">
+    <section ref={sectionRef} className="sgx" aria-label="Sri Lankan gems">
+      <div className="sgx__wrap">
+        {/* MEDIA */}
+        <div className="sgx__view">
           <div
             ref={viewportRef}
-            className="carousel__viewport frame--gem"
+            className="sgx-vc"
             role="region"
             aria-roledescription="carousel"
+            aria-label="Mining & gem craft gallery"
             tabIndex={0}
+            onKeyDown={onKey}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
           >
+            {/* Top progress line */}
+            <div className="sgx-vc__progress" aria-hidden="true">
+              {playing && !reduced ? <span key={idx} /> : null}
+            </div>
+
             <div
               ref={trackRef}
-              className="carousel__track"
-              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+              className="sgx-vc__track"
+              style={{ transform: `translate3d(-${idx * 100}%,0,0)` }}
             >
-              {galleryImages.map((image, index) => (
-                <div
-                  className={`carousel__slide ${index === currentIndex ? "is-active" : ""}`}
-                  key={index}
+              {GALLERY.map((g, i) => (
+                <figure
+                  key={i}
+                  className={`sgx-vc__slide ${i === idx ? "is-active" : ""}`}
                   role="group"
                   aria-roledescription="slide"
-                  aria-label={`${index + 1} of ${galleryImages.length}`}
+                  aria-label={`${i + 1} of ${GALLERY.length}`}
                 >
-                  <figure className="card tilt">
-                    <img
-                      src={image.src}
-                      alt={image.alt}
-                      loading="lazy"
-                      decoding="async"
-                      width="800"
-                      height="600"
-                    />
-                    <figcaption aria-live="polite">{image.caption}</figcaption>
-                  </figure>
-                </div>
+                  {/* Ken Burns on active */}
+                  <img className="sgx-vc__img" src={g.src} alt={g.alt} loading="lazy" decoding="async" />
+                  <figcaption className="sgx-vc__cap">
+                    <span>{g.caption}</span>
+                  </figcaption>
+                </figure>
               ))}
             </div>
 
-            <div className="carousel__progress" aria-hidden="true">
-              <span key={currentIndex} />
-            </div>
+            {/* Nav */}
+            <button
+              className="sgx-vc__nav sgx-vc__nav--prev"
+              aria-label="Previous image"
+              onClick={() => { prev(); start(); }}
+            >
+              ‹
+            </button>
+            <button
+              className="sgx-vc__nav sgx-vc__nav--next"
+              aria-label="Next image"
+              onClick={() => { next(); start(); }}
+            >
+              ›
+            </button>
 
-            <div className="carousel__controls">
-              <button
-                onClick={() => { goToPrevious(); startAutoplay(); }}
-                className="carousel__button carousel__button--prev"
-                aria-label="Previous image"
-              >‹</button>
-
-              <button
-                onClick={() => { goToNext(); startAutoplay(); }}
-                className="carousel__button carousel__button--next"
-                aria-label="Next image"
-              >›</button>
-
-              <button
-                className="carousel__playpause"
-                onClick={() => (isPlaying ? stopAutoplay() : startAutoplay())}
-                aria-label={isPlaying ? "Pause autoplay" : "Play autoplay"}
-              >
-                {isPlaying ? "Pause" : "Play"}
-              </button>
-            </div>
+            {/* Play/Pause */}
+            <button
+              className="sgx-vc__play"
+              onClick={() => (playing ? stop() : start())}
+              aria-label={playing ? "Pause autoplay" : "Play autoplay"}
+            >
+              {playing ? "Pause" : "Play"}
+            </button>
           </div>
 
-          <div className="carousel__dots" role="tablist" aria-label="Select image">
-            {galleryImages.map((_, i) => (
+          {/* Thumbs (desktop: right rail, mobile: bottom bar) */}
+          <div className="sgx__thumbs" role="tablist" aria-label="Select image">
+            {GALLERY.map((g, i) => (
               <button
                 key={i}
                 role="tab"
-                aria-selected={currentIndex === i}
-                onClick={() => { goTo(i); startAutoplay(); }}
-                className={`dot ${currentIndex === i ? "dot--active" : ""}`}
-              />
-            ))}
-          </div>
-
-          <div className="carousel__thumbs" aria-hidden="false">
-            {galleryImages.map((img, i) => (
-              <button
-                key={i}
-                className={`thumb ${currentIndex === i ? "thumb--active" : ""}`}
-                onClick={() => { goTo(i); startAutoplay(); }}
-                title={img.caption}
+                aria-selected={idx === i}
+                className={`sgx__thumb ${idx === i ? "is-active" : ""}`}
+                onClick={() => { goTo(i); start(); }}
+                title={g.caption}
               >
-                <img src={img.src} alt="" />
+                <img src={g.src} alt="" />
               </button>
             ))}
           </div>
         </div>
-      </article>
+
+        {/* COPY */}
+        <div className="sgx__copy">
+          <header className="sgx__copy-head">
+            <h2 className="sgx__title">
+              Sri Lankan Gems
+              <br />
+              <span>Color • Clarity • Character</span>
+            </h2>
+            <p className="sgx__lead">
+              From Ratnapura’s pits to the polishing wheel—small-scale, ethical methods bring out the island’s
+              natural brilliance in sapphire, spinel, and garnet.
+            </p>
+          </header>
+
+          <ul className="sgx__badges" aria-label="Key facts">
+            <li><strong>Natural</strong> & responsibly sourced</li>
+            <li><strong>Color-first</strong> selection</li>
+            <li><strong>Heritage</strong> craftsmanship</li>
+          </ul>
+
+          <p className="sgx__body">
+            We respect the rough at every step: careful sorting, minimal heat, and honest weights. Choose stones
+            you can trust—for collections, bespoke jewelry, or investment.
+          </p>
+
+          <div className="sgx__actions">
+            <Link className="sgx-btn sgx-btn--ghost" to="/sri-lankan-gems">Learn More</Link>
+          </div>
+
+          <div className="sgx__chips">
+            <span className="sgx__chip">Blue Sapphire</span>
+            <span className="sgx__chip">Padparadscha</span>
+            <span className="sgx__chip">Spinel</span>
+            <span className="sgx__chip">Garnet</span>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

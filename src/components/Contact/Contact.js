@@ -64,7 +64,7 @@ export default function Contact({ theme = "light" }) {
           <div className="card">
             <h3>Showroom</h3>
             <p>
-              123 Gem Street, Ratnapura, Sri Lanka<br />
+              123 Gem Street, Moratuwa, Sri Lanka<br />
               <a
                 className="link"
                 href="https://maps.google.com/?q=Varnick+Gems+Ratnapura"
